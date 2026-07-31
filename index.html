@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PakSaleFinder — Every Designer Sale, In One Place</title>
+<meta name="description" content="Nineteen Pakistani designer houses. Every verified markdown, refreshed every 24 hours. Sana Safinaz, Maria B, Elan, Khaadi, Generation and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CINEMATIC / GLASS — committed single dark look
+   Text pairs verified ≥4.5:1 against the scrimmed ground.
+   ============================================================ */
+:root{
+  --ink:#07070A;
+  --ink-2:#0C0C11;
+  --ink-3:#121219;
+  --fg:#FFFFFF;
+  --fg-soft:rgba(255,255,255,.80);
+  --muted:rgba(255,255,255,.60);
+  --accent:#E0B15C;
+  --accent-deep:#C4923D;
+  --on-accent:#0A0A0D;
+
+  --glass:rgba(255,255,255,.065);
+  --glass-hi:rgba(255,255,255,.11);
+  --glass-brd:rgba(255,255,255,.16);
+  --glass-brd-hi:rgba(255,255,255,.30);
+
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px;
+  --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px; --s-10:140px;
+
+  --maxw:1440px;
+  --gut:clamp(20px,5vw,64px);
+
+  --e-out:cubic-bezier(.22,.61,.36,1);
+  --e-soft:cubic-bezier(.33,1,.68,1);
+  --e-spring:cubic-bezier(.34,1.56,.64,1);
+  --d-fast:200ms; --d-mid:340ms; --d-slow:620ms;
+
+  --z-sticky:40; --z-nav:60; --z-modal:100; --z-top:1000;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;
+  /* suppress the grey iOS / Android tap flash — elements carry their own :active states */
+  -webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--ink);color:var(--fg);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;line-height:1.02}
+.nums{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.eyebrow{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:0}
+
+.skip{position:absolute;left:var(--s-4);top:-100px;z-index:var(--z-top);
+  background:#fff;color:#000;padding:12px 20px;border-radius:100px;font-size:13px;
+  transition:top var(--d-fast) var(--e-out)}
+.skip:focus{top:var(--s-4)}
+
+/* ---------- glass primitives ---------- */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  backdrop-filter:blur(20px) saturate(140%);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+}
+.pill{border-radius:100px}
+
+/* ============================================================
+   PRELOADER
+   ============================================================ */
+#pre{position:fixed;inset:0;z-index:var(--z-top);background:var(--ink);
+  display:grid;place-items:center;transition:opacity 800ms var(--e-out),visibility 800ms}
+#pre.done{opacity:0;visibility:hidden;pointer-events:none}
+.pre-inner{width:min(520px,84vw);text-align:center}
+.pre-name{height:1.3em;overflow:hidden;position:relative;
+  font-family:"Cormorant Garamond",serif;font-weight:300;
+  font-size:clamp(30px,6vw,58px);line-height:1.3;color:var(--fg)}
+.pre-name span{position:absolute;left:0;top:0;width:100%;opacity:0;
+  transform:translateY(70%);transition:opacity 260ms var(--e-out),transform 260ms var(--e-out)}
+.pre-name span.on{opacity:1;transform:none}
+.pre-bar{height:1px;background:rgba(255,255,255,.16);margin-top:var(--s-6);position:relative;overflow:hidden}
+.pre-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.pre-pct{margin-top:var(--s-4);font-size:11px;letter-spacing:.3em;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+
+/* ============================================================
+   NAV — floating glass pill
+   ============================================================ */
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;z-index:var(--z-top);
+  background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+header{position:fixed;top:calc(var(--s-4) + env(safe-area-inset-top));left:0;right:0;
+  z-index:var(--z-nav);display:flex;justify-content:center;padding-inline:var(--gut);
+  transition:transform 480ms var(--e-out),opacity 480ms var(--e-out)}
+header.hidden{transform:translateY(calc(-100% - var(--s-6)));opacity:0}
+.navbar{
+  display:flex;align-items:center;gap:var(--s-5);
+  padding:8px 8px 8px 22px;border-radius:100px;
+  width:min(1080px,100%);
+  box-shadow:0 18px 50px -22px rgba(0,0,0,.9);
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap;
+  font-family:"Cormorant Garamond",serif;font-size:19px;letter-spacing:.16em;
+  min-height:44px}
+.logo i{width:22px;height:22px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 30% 30%,var(--accent),var(--accent-deep) 60%,#6b4c17);
+  box-shadow:0 0 16px rgba(224,177,92,.55)}
+.navlinks{display:flex;gap:var(--s-2);margin-inline:auto}
+.navlinks a{
+  position:relative;text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.1em;
+  color:var(--fg-soft);padding:0 16px;min-height:44px;display:inline-flex;align-items:center;
+  border-radius:100px;transition:background-color var(--d-fast) var(--e-out),color var(--d-fast) var(--e-out)}
+.navlinks a:hover{background:var(--glass-hi);color:var(--fg)}
+.navlinks a[aria-current="true"]{background:var(--glass-hi);color:var(--fg)}
+@media (max-width:960px){.navlinks{display:none}}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;
+  border-radius:100px;background:#fff;color:#0A0A0D;text-decoration:none;
+  font-size:12px;font-weight:600;letter-spacing:.06em;white-space:nowrap;
+  transition:transform var(--d-fast) var(--e-out),box-shadow var(--d-fast) var(--e-out)}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px rgba(255,255,255,.5)}
+.burger{width:44px;height:44px;display:none;place-items:center;background:var(--glass-hi);
+  border:1px solid var(--glass-brd);border-radius:50%;cursor:pointer;flex:none}
+@media (max-width:960px){.burger{display:grid}}
+/* below this the wordmark + CTA + burger no longer fit the pill; the CTA is
+   reachable from the sheet and the hero, so it is the one that goes */
+@media (max-width:600px){
+  .nav-cta{display:none}
+  .logo{font-size:15px;letter-spacing:.1em}
+  .logo i{width:18px;height:18px}
+  .navbar{padding-left:16px;gap:var(--s-3)}
+}
+.burger svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6}
+.burger .x{display:none}
+.burger[aria-expanded="true"] .x{display:block}
+.burger[aria-expanded="true"] .m{display:none}
+
+.sheet{position:fixed;inset:0;z-index:var(--z-modal);background:rgba(7,7,10,.92);
+  backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+  padding:calc(96px + env(safe-area-inset-top)) var(--gut) calc(var(--s-7) + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;
+  opacity:0;transform:translateY(-8px);
+  transition:opacity var(--d-mid) var(--e-out),transform var(--d-mid) var(--e-out)}
+.sheet[hidden]{display:none}
+.sheet.open{opacity:1;transform:none}
+.sheet a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;
+  font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(32px,9vw,52px);
+  min-height:66px;padding:var(--s-3) 0;border-bottom:1px solid rgba(255,255,255,.12);
+  opacity:0;transform:translateY(16px)}
+.sheet a::after{content:"";width:9px;height:9px;border-right:1px solid var(--accent);
+  border-bottom:1px solid var(--accent);transform:rotate(-45deg);flex:none}
+.sheet.open a{animation:sheetIn 460ms var(--e-out) forwards}
+.sheet.open a:nth-child(1){animation-delay:60ms}
+.sheet.open a:nth-child(2){animation-delay:120ms}
+.sheet.open a:nth-child(3){animation-delay:180ms}
+.sheet.open a:nth-child(4){animation-delay:240ms}
+@keyframes sheetIn{to{opacity:1;transform:none}}
+body.locked{overflow:hidden}
+
+/* ============================================================
+   HERO — full-bleed cinematic
+   ============================================================ */
+/* 100vh first: iOS Safari below 15.4 drops the svh line and would otherwise
+   collapse the hero to its content height */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;overflow:hidden;
+  padding:calc(120px + env(safe-area-inset-top)) var(--gut) var(--s-8)}
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hero-bg figure{position:absolute;inset:0;margin:0;opacity:0;
+  transition:opacity 1600ms var(--e-out)}
+.hero-bg figure.on{opacity:1}
+.hero-bg img{width:100%;height:100%;object-fit:cover;
+  /* portrait product shots cropped to a landscape stage — bias toward the upper body */
+  object-position:50% 22%;
+  transform:scale(1.08);will-change:transform;
+  filter:brightness(1.06) saturate(1.05)}
+.hero-bg figure.on img{animation:ken 9s linear forwards}
+@keyframes ken{from{transform:scale(1.08)}to{transform:scale(1.20)}}
+/* Scrim: light enough to keep the photography alive, heavy enough at the edges to
+   anchor the nav and the bottom strip. Headline legibility over the bright middle
+   is carried by the text-shadow below rather than by crushing the image. */
+.hero-scrim{position:absolute;inset:0;z-index:1;
+  background:
+    radial-gradient(115% 80% at 50% 38%,rgba(7,7,10,.24) 0%,rgba(7,7,10,.52) 58%,rgba(7,7,10,.84) 100%),
+    linear-gradient(to bottom,rgba(7,7,10,.72) 0%,rgba(7,7,10,.20) 22%,rgba(7,7,10,.38) 58%,var(--ink) 100%)}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:1120px;
+  display:flex;flex-direction:column;align-items:center}
+
+.badge-pill{display:inline-flex;align-items:center;gap:10px;padding:9px 18px 9px 12px;
+  border-radius:100px;font-size:11.5px;letter-spacing:.06em;color:var(--fg-soft);
+  min-height:38px}
+.badge-pill b{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;
+  background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase}
+
+.hero h1{margin:var(--s-6) 0 0;font-size:clamp(44px,8.2vw,124px);letter-spacing:-.01em;
+  text-shadow:0 2px 30px rgba(0,0,0,.62),0 1px 4px rgba(0,0,0,.45)}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line + .line{margin-top:.03em}
+.hero h1 .word{display:inline-block;transform:translateY(112%);opacity:0;will-change:transform}
+.go .hero h1 .word{animation:wordUp 1000ms var(--e-soft) forwards}
+@keyframes wordUp{to{transform:translateY(0);opacity:1}}
+.hero h1 em{font-style:italic;font-weight:400;
+  background:linear-gradient(100deg,#fff 8%,#F0CE8C 50%,#fff 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  /* text-shadow can't paint behind background-clip:text — drop-shadow can */
+  filter:drop-shadow(0 2px 16px rgba(0,0,0,.7)) drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+
+.hero-sub{max-width:60ch;margin:var(--s-6) auto 0;color:rgba(255,255,255,.92);
+  font-size:clamp(14.5px,1.45vw,17px);font-weight:300;line-height:1.75;
+  text-shadow:0 1px 18px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(18px)}
+.go .hero-sub{transition:opacity 800ms var(--e-out) 900ms,transform 800ms var(--e-out) 900ms;
+  opacity:1;transform:none}
+
+.hero-cta{display:flex;gap:var(--s-3);flex-wrap:wrap;justify-content:center;
+  margin-top:var(--s-7);opacity:0;transform:translateY(18px)}
+.go .hero-cta{transition:opacity 800ms var(--e-out) 1050ms,transform 800ms var(--e-out) 1050ms;
+  opacity:1;transform:none}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 28px;
+  border-radius:100px;cursor:pointer;text-decoration:none;font-size:12.5px;font-weight:600;
+  letter-spacing:.08em;border:1px solid transparent;
+  transition:transform var(--d-fast) var(--e-out),box-shadow var(--d-mid) var(--e-out),
+    background-color var(--d-mid) var(--e-out)}
+.btn-solid{background:#fff;color:#0A0A0D;box-shadow:0 14px 40px -16px rgba(255,255,255,.55)}
+.btn-solid:hover{box-shadow:0 20px 50px -14px rgba(255,255,255,.7)}
+.btn-glass{background:var(--glass);border-color:var(--glass-brd);color:var(--fg);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.btn-glass:hover{background:var(--glass-hi);border-color:var(--glass-brd-hi)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.btn:active{transform:scale(.98)}
+
+/* bottom house strip */
+.hero-strip{position:relative;z-index:2;width:100%;margin-top:auto;
+  padding-top:var(--s-8);opacity:0}
+.go .hero-strip{transition:opacity 900ms var(--e-out) 1250ms;opacity:1}
+.hero-strip p{margin:0 0 var(--s-4);font-size:10px;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--muted);text-align:center}
+.strip-mask{overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.strip-track{display:flex;gap:var(--s-7);width:max-content;animation:strip 46s linear infinite}
+.strip-mask:hover .strip-track{animation-play-state:paused}
+@keyframes strip{to{transform:translateX(-50%)}}
+.strip-track span{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:300;
+  font-size:clamp(17px,2.1vw,26px);color:rgba(255,255,255,.82);white-space:nowrap}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+/* padding-block only — the shorthand would reset the inline gutter that .wrap sets */
+.sec{padding-block:var(--s-10);position:relative}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-6);
+  flex-wrap:wrap;margin-bottom:var(--s-8)}
+.sec-head h2{font-family:"Cormorant Garamond",serif;font-weight:300;
+  font-size:clamp(36px,6vw,84px);line-height:1;margin:var(--s-4) 0 0;letter-spacing:-.005em}
+.sec-head h2 em{font-style:italic;color:var(--accent)}
+.sec-head .side{max-width:46ch;color:var(--muted);font-size:14px;font-weight:300;margin:0}
+
+.rv{opacity:0;transform:translateY(30px);
+  transition:opacity var(--d-slow) var(--e-out),transform var(--d-slow) var(--e-out)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- houses ---------- */
+.house-grid{display:grid;gap:var(--s-4);
+  grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+@media (max-width:560px){.house-grid{grid-template-columns:repeat(2,1fr);gap:var(--s-3)}}
+.house{position:relative;display:block;width:100%;text-align:left;padding:0;cursor:pointer;
+  border-radius:18px;overflow:hidden;background:var(--ink-2);
+  border:1px solid var(--glass-brd);aspect-ratio:4/5;
+  opacity:0;transform:translateY(28px) scale(.97);
+  transition:opacity var(--d-slow) var(--e-out),transform var(--d-slow) var(--e-out),
+    border-color var(--d-mid) var(--e-out),box-shadow var(--d-mid) var(--e-out)}
+.house.in{opacity:1;transform:none}
+.house:hover,.house:focus-visible{border-color:var(--glass-brd-hi);
+  box-shadow:0 26px 60px -26px rgba(0,0,0,.9)}
+.house img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:transform 1s var(--e-out),filter var(--d-mid) var(--e-out);
+  filter:saturate(.9) brightness(.78)}
+.house:hover img{transform:scale(1.07);filter:saturate(1) brightness(.88)}
+.house .veil{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(7,7,10,.94) 6%,rgba(7,7,10,.34) 52%,rgba(7,7,10,.12) 100%)}
+.house .body{position:absolute;inset:auto 0 0 0;padding:var(--s-4);display:grid;gap:5px}
+.house .nm{font-family:"Cormorant Garamond",serif;font-weight:400;
+  font-size:clamp(20px,2.2vw,26px);line-height:1.1}
+.house .sp{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.house .off{position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:100px;
+  background:var(--accent);color:var(--on-accent);font-size:10.5px;font-weight:700;
+  letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.house.dormant{cursor:default;background:var(--ink-2)}
+.house.dormant .veil{background:linear-gradient(to top,rgba(7,7,10,.9),rgba(7,7,10,.6))}
+.house.dormant .nm{color:rgba(255,255,255,.62)}
+.house.dormant:hover{border-color:var(--glass-brd);box-shadow:none}
+.house .none{position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:100px;
+  border:1px solid var(--glass-brd);color:var(--muted);font-size:9px;
+  letter-spacing:.12em;text-transform:uppercase;background:rgba(7,7,10,.5)}
+.dormant-mark{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"Cormorant Garamond",serif;font-size:clamp(34px,4.4vw,54px);
+  color:rgba(255,255,255,.07);font-style:italic;pointer-events:none}
+
+/* ---------- filters ---------- */
+.filters{position:sticky;top:calc(84px + env(safe-area-inset-top));z-index:var(--z-sticky);
+  margin-bottom:var(--s-7)}
+.filter-inner{display:flex;gap:var(--s-4);align-items:center;flex-wrap:wrap;
+  padding:10px 12px;border-radius:100px;
+  box-shadow:0 16px 44px -22px rgba(0,0,0,.9)}
+/* once the bar wraps onto two rows a full pill reads as a blob — square it off */
+@media (max-width:1080px){.filter-inner{border-radius:22px}}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-height:44px;padding:0 18px;border-radius:100px;cursor:pointer;flex:none;
+  border:1px solid transparent;background:transparent;color:var(--fg-soft);
+  font-size:11.5px;letter-spacing:.06em;font-weight:500;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:7px;
+  transition:background-color var(--d-fast) var(--e-out),color var(--d-fast) var(--e-out)}
+.chip:hover{background:var(--glass-hi);color:var(--fg)}
+.chip[aria-pressed="true"]{background:#fff;color:#0A0A0D}
+.chip .n{font-size:10px;opacity:.6;font-variant-numeric:tabular-nums}
+.f-right{margin-left:auto;display:flex;align-items:center;gap:var(--s-4);flex-wrap:wrap;
+  padding-right:6px}
+.count{margin:0;font-size:11.5px;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.count b{color:var(--fg);font-weight:600}
+select.sort{min-height:44px;padding:0 16px;border-radius:100px;cursor:pointer;
+  border:1px solid var(--glass-brd);background:var(--ink-2);color:var(--fg);
+  font-size:11.5px;letter-spacing:.05em}
+.switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-height:44px;
+  font-size:11.5px;letter-spacing:.06em;color:var(--fg-soft)}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .tr{width:40px;height:23px;border-radius:100px;background:rgba(255,255,255,.22);
+  position:relative;flex:none;transition:background-color var(--d-fast) var(--e-out)}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;
+  border-radius:50%;background:#fff;transition:transform var(--d-fast) var(--e-out)}
+.switch input:checked + .tr{background:var(--accent)}
+.switch input:checked + .tr::after{transform:translateX(17px)}
+.switch input:focus-visible + .tr{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ---------- product grid ---------- */
+.grid{display:grid;gap:var(--s-6) var(--s-4);
+  grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:var(--s-5) var(--s-3)}}
+.card{position:relative;display:flex;flex-direction:column;
+  opacity:0;transform:translateY(28px);
+  transition:opacity var(--d-slow) var(--e-out),transform var(--d-slow) var(--e-out)}
+.card.in{opacity:1;transform:none}
+.card-media{position:relative;overflow:hidden;border-radius:16px;background:var(--ink-2);
+  aspect-ratio:3/4;margin-bottom:var(--s-4);border:1px solid var(--glass-brd)}
+.card-media img{width:100%;height:100%;object-fit:cover;
+  transition:transform 1s var(--e-out),filter var(--d-mid) var(--e-out)}
+.card:hover .card-media img{transform:scale(1.07)}
+.card.oos .card-media img{filter:grayscale(.5) brightness(.72)}
+.badge{position:absolute;top:12px;left:12px;z-index:2;padding:6px 11px;border-radius:100px;
+  background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;
+  font-variant-numeric:tabular-nums}
+.oos-tag{position:absolute;top:12px;right:12px;z-index:2;padding:5px 10px;border-radius:100px;
+  background:rgba(7,7,10,.72);border:1px solid var(--glass-brd);color:var(--fg-soft);
+  font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card-ov{position:absolute;inset:auto 10px 10px;z-index:2;
+  transform:translateY(calc(100% + 12px));opacity:0;
+  transition:transform var(--d-mid) var(--e-out),opacity var(--d-mid) var(--e-out)}
+.card:hover .card-ov,.card:focus-within .card-ov{transform:none;opacity:1}
+/* Touch devices have no hover: the primary action must never be hidden behind one.
+   iOS/Android would otherwise need a tap-to-hover then a second tap to activate. */
+@media (hover:none),(pointer:coarse){
+  .card-ov{transform:none;opacity:1}
+}
+.shop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  border-radius:100px;background:#fff;color:#0A0A0D;text-decoration:none;
+  font-size:11px;font-weight:600;letter-spacing:.08em}
+.shop svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.card-body{display:grid;gap:5px}
+.c-brand{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.c-name{font-family:"Cormorant Garamond",serif;font-weight:400;
+  font-size:clamp(18px,1.9vw,22px);line-height:1.16;margin:0}
+.c-meta{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.p-row{display:flex;align-items:baseline;gap:9px;margin-top:5px;flex-wrap:wrap}
+.p-now{font-size:14.5px;font-weight:600}
+.p-was{font-size:12.5px;color:var(--muted);text-decoration:line-through}
+.p-save{font-size:10.5px;color:var(--accent);font-weight:600}
+
+.empty{grid-column:1/-1;text-align:center;padding:var(--s-9) var(--s-4);
+  border:1px dashed var(--glass-brd);border-radius:20px}
+.empty h3{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:34px;margin:0 0 var(--s-3)}
+.empty p{margin:0 0 var(--s-5);color:var(--muted);font-size:14px}
+.more{display:grid;place-items:center;margin-top:var(--s-8)}
+
+/* ---------- stats band ---------- */
+.band{position:relative;overflow:hidden;padding:var(--s-10) 0;
+  border-block:1px solid var(--glass-brd)}
+.band-bg{position:absolute;inset:0;z-index:0}
+.band-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.28) saturate(.75)}
+.band-bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(to bottom,var(--ink),rgba(7,7,10,.55) 40%,var(--ink))}
+.band .wrap{position:relative;z-index:1}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-6) var(--s-4)}
+@media (min-width:900px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat{text-align:center}
+.stat b{display:block;font-family:"Cormorant Garamond",serif;font-weight:300;
+  font-size:clamp(44px,6.4vw,88px);line-height:1;
+  background:linear-gradient(180deg,#fff 30%,rgba(224,177,92,.85));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.stat p{margin:var(--s-3) 0 0;font-size:10.5px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted)}
+
+/* ---------- method ---------- */
+.steps{display:grid;gap:var(--s-4);grid-template-columns:1fr}
+@media (min-width:880px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{padding:var(--s-6);border-radius:20px;position:relative;overflow:hidden;
+  opacity:0;transform:translateY(26px);
+  transition:opacity var(--d-slow) var(--e-out),transform var(--d-slow) var(--e-out),
+    border-color var(--d-mid) var(--e-out)}
+.step.in{opacity:1;transform:none}
+.step:hover{border-color:var(--glass-brd-hi)}
+.step b{font-family:"Cormorant Garamond",serif;font-size:44px;font-weight:300;
+  color:var(--accent);display:block;line-height:1;margin-bottom:var(--s-5)}
+.step h3{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:27px;
+  margin:0 0 var(--s-3);line-height:1.2}
+.step p{margin:0;color:var(--muted);font-size:14px;font-weight:300;line-height:1.7}
+
+/* ---------- finale ---------- */
+.finale{position:relative;overflow:hidden;text-align:center;padding-block:var(--s-10)}
+.finale h2{font-family:"Cormorant Garamond",serif;font-weight:300;
+  font-size:clamp(42px,8vw,116px);line-height:1;margin:var(--s-4) 0 var(--s-5)}
+.finale h2 em{font-style:italic;color:var(--accent)}
+.finale p{max-width:54ch;margin:0 auto var(--s-7);color:var(--muted);font-weight:300}
+footer{border-top:1px solid var(--glass-brd);
+  padding:var(--s-7) 0 calc(var(--s-6) + env(safe-area-inset-bottom))}
+.foot{display:flex;gap:var(--s-5);justify-content:space-between;flex-wrap:wrap;align-items:flex-start}
+.foot p{margin:0;font-size:11.5px;color:var(--muted);max-width:56ch;line-height:1.7;font-weight:300}
+.foot nav{display:flex;gap:var(--s-5);flex-wrap:wrap}
+.foot a{font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+  color:var(--fg-soft);min-height:44px;display:inline-flex;align-items:center;
+  transition:color var(--d-fast) var(--e-out)}
+.foot a:hover{color:var(--accent)}
+
+/* ---------- touch press feedback (replaces the suppressed tap highlight) ---------- */
+@media (hover:none),(pointer:coarse){
+  .house:active{transform:scale(.982)}
+  .chip:active,.shop:active,.nav-cta:active{transform:scale(.97)}
+  .sheet a:active{opacity:.65}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .rv,.card,.step,.house,.hero-sub,.hero-cta,.hero-strip{opacity:1 !important;transform:none !important}
+  .hero h1 .word{opacity:1 !important;transform:none !important}
+  .hero-bg figure.on img{animation:none !important;transform:scale(1.02) !important}
+  .strip-track{animation:none !important}
+  .sheet a{opacity:1 !important;transform:none !important}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#edit">Skip to the sale</a>
+
+<div id="pre">
+  <div class="pre-inner">
+    <div class="pre-name" id="preName" aria-hidden="true"></div>
+    <div class="pre-bar"><i id="preBar"></i></div>
+    <p class="pre-pct nums" id="prePct">0</p>
+  </div>
+</div>
+
+<div id="progress" aria-hidden="true"></div>
+
+<header id="hdr">
+  <div class="navbar glass">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>PAKSALEFINDER</a>
+    <nav class="navlinks" aria-label="Primary">
+      <a href="#houses">Houses</a>
+      <a href="#edit">The Edit</a>
+      <a href="#numbers">Numbers</a>
+      <a href="#method">Method</a>
+    </nav>
+    <a class="nav-cta" href="https://paksalefinder.com/" target="_blank" rel="noopener">
+      Open the full sale
+    </a>
+    <button class="burger" id="burger" type="button" aria-label="Open menu"
+            aria-expanded="false" aria-controls="sheet">
+      <svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      <svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" hidden>
+  <nav aria-label="Mobile navigation">
+    <a href="#houses">Houses</a>
+    <a href="#edit">The Edit</a>
+    <a href="#numbers">Numbers</a>
+    <a href="#method">Method</a>
+  </nav>
+</div>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <span class="badge-pill glass pill">
+      <b>Live</b> 1,500 pieces · refreshed every 24 hours
+    </span>
+
+    <h1 class="serif" id="heroH1" aria-label="Every designer sale, in one place"></h1>
+
+    <p class="hero-sub">
+      Nineteen Pakistani houses — Sana Safinaz, Maria B, Elan, Khaadi, Generation and more.
+      Every markdown verified against the brand's own store, never a reseller.
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="#edit" id="magnet">
+        Browse the sale
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="btn btn-glass" href="#method">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+        How we verify
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-strip">
+    <p>The houses we track</p>
+    <div class="strip-mask"><div class="strip-track" id="strip"></div></div>
+  </div>
+
+</section>
+
+<!-- ================= HOUSES ================= -->
+<section class="sec wrap" id="houses">
+  <div class="sec-head rv">
+    <div>
+      <p class="eyebrow">The Houses</p>
+      <h2>Nineteen <em>labels</em></h2>
+    </div>
+    <p class="side">Every house on the index — including the four with no live markdown today. Select any card to filter the edit.</p>
+  </div>
+  <div class="house-grid" id="houseGrid"></div>
+</section>
+
+<!-- ================= EDIT ================= -->
+<section class="sec" id="edit" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <p class="eyebrow">The Edit</p>
+        <h2 id="editTitle">Currently <em>reduced</em></h2>
+      </div>
+      <p class="side">A cross-section of live markdowns. Every card links straight to the brand's own product page — we never take payment or hold stock.</p>
+    </div>
+  </div>
+
+  <div class="filters wrap">
+    <div class="filter-inner glass">
+      <div class="chips" id="chips" role="group" aria-label="Filter by house"></div>
+      <div class="f-right">
+        <label class="switch">
+          <input type="checkbox" id="stockOnly">
+          <span class="tr" aria-hidden="true"></span> In stock
+        </label>
+        <label class="sr-only" for="sortBy">Sort products</label>
+        <select class="sort" id="sortBy">
+          <option value="off">Deepest discount</option>
+          <option value="save">Biggest saving</option>
+          <option value="low">Price ↑</option>
+          <option value="high">Price ↓</option>
+        </select>
+        <p class="count" aria-live="polite"><b id="shown">0</b>/<span id="total">0</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="more">
+      <a class="btn btn-glass" href="https://paksalefinder.com/" target="_blank" rel="noopener">
+        See all 1,500 on PakSaleFinder
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NUMBERS ================= -->
+<section class="band" id="numbers">
+  <div class="band-bg" aria-hidden="true"><img id="bandImg" src="" alt="" decoding="async"></div>
+  <div class="wrap">
+    <div class="stat-grid">
+      <div class="stat rv"><b class="nums" data-count="19">0</b><p>Houses indexed</p></div>
+      <div class="stat rv"><b class="nums" data-count="1500" data-plus="1">0</b><p>Pieces on sale</p></div>
+      <div class="stat rv"><b class="nums" data-count="85" data-suffix="%">0</b><p>Deepest markdown</p></div>
+      <div class="stat rv"><b class="nums" data-count="24" data-suffix="h">0</b><p>Refresh cycle</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section class="sec wrap" id="method">
+  <div class="sec-head rv">
+    <div>
+      <p class="eyebrow">The Method</p>
+      <h2>No <em>phantom</em> discounts</h2>
+    </div>
+    <p class="side">Sale season here is full of inflated "original" prices. Here is what we do about it.</p>
+  </div>
+  <div class="steps">
+    <div class="step glass">
+      <b>01</b>
+      <h3>We read the source</h3>
+      <p>Every listing is pulled from the brand's own storefront — elan.pk, sanasafinaz.com, khaadi.com — not a reseller, a screenshot, or an affiliate feed.</p>
+    </div>
+    <div class="step glass">
+      <b>02</b>
+      <h3>We compare against history</h3>
+      <p>A markdown only counts if the original price actually held before the sale. If a "was" price appeared the same week as the discount, the item is dropped.</p>
+    </div>
+    <div class="step glass">
+      <b>03</b>
+      <h3>We refresh every 24 hours</h3>
+      <p>Stock and price move fast in lawn season. Sold-out pieces stay visible but clearly marked, and houses with nothing on sale are listed as such rather than hidden.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINALE ================= -->
+<section class="finale wrap">
+  <p class="eyebrow rv">One index, every house</p>
+  <h2 class="rv">Find it <em>before</em> it sells</h2>
+  <p class="rv">The full catalogue updates daily — filter by house, fabric, discount depth and price ceiling.</p>
+  <div class="rv">
+    <a class="btn btn-solid" href="https://paksalefinder.com/" target="_blank" rel="noopener">
+      Open PakSaleFinder
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <p>A concept showcase built on live PakSaleFinder data. Product imagery, names and pricing
+       belong to their respective houses. PakSaleFinder is an independent aggregator and is not
+       affiliated with the brands it tracks.</p>
+    <nav aria-label="Footer">
+      <a href="https://paksalefinder.com/" target="_blank" rel="noopener">PakSaleFinder</a>
+      <a href="#houses">Houses</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = s => document.querySelector(s);
+
+  /* ---------- live data from paksalefinder.com ----------
+     [brand, name, meta, off%, soldOut, now, was, img, href] */
+  const RAW = [
+["Generation","Color Waves Pleated Top","Lawn · Pret Dresses",85,1,1050,6998,"cdn.shopify.com/s/files/1/0650/8249/1105/files/S25W8124_Mustard_Cover.jpg?v=1757664244","www.generation.com.pk/products/s25w8124"],
+["Generation","Embroidered Color Waves Top","Lawn · Pret Dresses",85,1,705,4698,"cdn.shopify.com/s/files/1/0650/8249/1105/files/S25W8120_Black_Cover.jpg?v=1757001449","www.generation.com.pk/products/s25w8120"],
+["Generation","Color Waves Embroidered Top","Lawn · Pret Dresses",85,1,1050,6998,"cdn.shopify.com/s/files/1/0650/8249/1105/files/S25W8128_Green_Cover.png?v=1757018651","www.generation.com.pk/products/s25w8128"],
+["Generation","Whimsical Gypsy Wonders Kurta","Lawn · Kurtas",85,1,1170,7800,"cdn.shopify.com/s/files/1/0650/8249/1105/files/S25W8148_Black_Cover.jpg?v=1754996529","www.generation.com.pk/products/s25w8148"],
+["Maria B","Suit Green DW-EF20-20","Lawn · Dupattas",80,1,2158,10946,"cdn.shopify.com/s/files/1/0620/8788/9062/products/dw-ef20-20-green.jpg?v=1672324273","www.mariab.pk/products/dw-ef20-20-green"],
+["Maria B","Suit White and Blue DW-SS20-23","Lawn · Dupattas",80,1,2318,11590,"cdn.shopify.com/s/files/1/0620/8788/9062/products/DW-SS20-23-Blue_273d09b5-61d2-44d5-8b1d-7822e5d4baa1.jpg?v=1672324289","www.mariab.pk/products/dw-ss20-23-white-and-blue"],
+["Maria B","Suit Maroon DW-EF20-20","Lawn · Dupattas",80,1,2158,10946,"cdn.shopify.com/s/files/1/0620/8788/9062/products/dw-ef_20-20_mehron_front.jpg?v=1672324955","www.mariab.pk/products/dw-ef20-20-maroon"],
+["Maria B","Suit White DW-SS20-08","Lawn · Dupattas",80,1,2313,11563,"cdn.shopify.com/s/files/1/0620/8788/9062/products/dw-ss20-08-white.jpg?v=1672325087","www.mariab.pk/products/dw-ss20-08-white"],
+["Sana Safinaz","Stitched Kids Stripe Shirt","Lawn · Pret Dresses",78,0,1360,6199,"cdn.shopify.com/s/files/1/0740/1753/8280/files/ss25gbsp159_1_8773d461-ec12-48ad-b5f5-58af6d94ad3d.jpg?v=1756730869","www.sanasafinaz.com/products/stitched-kids-stripe-shirt"],
+["Sana Safinaz","FW23JKT524","Lawn · Pret Dresses",71,1,3952,13629,"cdn.shopify.com/s/files/1/0740/1753/8280/files/fw23ws524_1.jpg?v=1756729790","www.sanasafinaz.com/products/fw23jkt524-fw23jkt524"],
+["Sana Safinaz","SS24SH-FSD-058","Lawn · Pret Dresses",70,1,2010,6699,"cdn.shopify.com/s/files/1/0740/1753/8280/files/SS24SH-FSD-058_2_0d28757e-2878-423f-b350-913f1f9fa398.jpg?v=1784624071","www.sanasafinaz.com/products/ss24sh-fsd-058"],
+["Sana Safinaz","HM-TWTS-SB24-01-2","Lawn · Pret Dresses",70,0,2100,6999,"cdn.shopify.com/s/files/1/0740/1753/8280/files/1_e6b4f422-c27f-405b-a3b3-6a99c6146fe7.jpg?v=1777287498","www.sanasafinaz.com/products/hm-twts-sb24-01-2"],
+["Limelight","Dyed Grip Top","Lawn · Pret Dresses",75,1,999,3999,"cdn.shopify.com/s/files/1/2635/3244/files/W1902TP-SML-034_1_-DyedGripTop.jpg?v=1753439773","limelight.pk/products/w1902tp-xsl-034"],
+["Limelight","Silk Dress","Silk · Dresses",74,0,999,3899,"cdn.shopify.com/s/files/1/2635/3244/files/G0002DR-XSL-419SilkDress_1.jpg?v=1773470199","limelight.pk/products/g0002dr-xsl-419"],
+["Limelight","Organza Top","Organza · Pret Dresses",74,0,1014,3899,"cdn.shopify.com/s/files/1/2635/3244/files/DSC07453_57c3d281-9614-4a61-8ba0-23d667c6e7fa.jpg?v=1754132614","limelight.pk/products/a0037tp-sml-489"],
+["Limelight","Textured Stud Earrings","Lawn · Accessories",72,0,199,699,"cdn.shopify.com/s/files/1/2635/3244/files/DSC_6996_e0a902b3-8675-4b62-8948-374b410ea1ae.jpg?v=1754134745","limelight.pk/products/i7014er-fre-gdn"],
+["Junaid Jamshed","Multicolor Lawn Printed Kurta","Lawn · Lawn Suits",75,0,990,3890,"cdn.shopify.com/s/files/1/0702/2487/1584/files/jgs-25-2518_1_1bacea97-b3be-42c6-8901-632e98211288.jpg?v=1776977396","www.junaidjamshed.com/products/multicolor-lawn-printed-kurti-jglk-s-jgs-25-2518-fb-block-girl-03"],
+["Junaid Jamshed","Grey Trousers JPWT-23-574","Lawn · Bottoms",70,1,1167,3890,"cdn.shopify.com/s/files/1/0702/2487/1584/files/23-574_aeeb2dcb-c145-4225-9054-452e7dfc9376.jpg?v=1776981859","www.junaidjamshed.com/products/grey-trousers-jjlt-s-jpwt-23-574"],
+["Junaid Jamshed","Blue Jamawar Trousers JPWT-23-576","Lawn · Bottoms",70,0,1167,3890,"cdn.shopify.com/s/files/1/0702/2487/1584/files/jpwt-23-576_1a7a43e0-8623-4641-a1ba-00ca3af319cf.jpg?v=1776983222","www.junaidjamshed.com/products/blue-jamawar-trousers-jjlt-s-jpwt-23-576"],
+["Junaid Jamshed","Beige Jacquard Kurta","Lawn · Kurtas",70,1,2847,9490,"cdn.shopify.com/s/files/1/0702/2487/1584/files/jss-22-452-111_1_e9fdd6e3-8c1a-40ec-b5e7-c0eab25d131d.jpg?v=1776983148","www.junaidjamshed.com/products/beige-jacquard-kurti-jjlk-s-jss-22-452"],
+["Ego","Sky High 1 Piece","Lawn · Pret Dresses",70,1,1887,6290,"cdn.shopify.com/s/files/1/0568/3308/1529/files/E06761-LB0.jpg?v=1749723597","wearego.com/products/sky-high-1-piece-e06761-lb0-diva"],
+["Ego","Cobra Pants","Lawn · Bottoms",70,0,1965,6550,"cdn.shopify.com/s/files/1/0568/3308/1529/files/E06001-BK0-3_ecc700ee-263a-41b8-9244-29fa93f7f73f.jpg?v=1736853892","wearego.com/products/cobra-pants-lw0291-bk0-edge"],
+["Ego","Cobra Pants — White","Lawn · Bottoms",70,0,1965,6550,"cdn.shopify.com/s/files/1/0568/3308/1529/files/E06064-MDM-WHT-3_6633d25d-7458-46b9-be6f-ce2351928048.jpg?v=1736853893","wearego.com/products/cobra-pants-lw0291-wht-edge"],
+["Ego","Circulation Pants","Lawn · Bottoms",70,0,1185,3950,"cdn.shopify.com/s/files/1/0568/3308/1529/products/E05291-GN0-8_b7c810a2-a5bd-473d-b620-6381e6e31403.jpg?v=1736854708","wearego.com/products/lw0276-bk0"],
+["Sahr Online","Printed Lawn — 3 Piece","Lawn · Lawn Suits",70,1,1134,3780,"cdn.shopify.com/s/files/1/0704/5916/2937/products/035A0726.jpg?v=1752140905","saharonline.pk/products/printed-lawn-3-piece-ssl-v1-23-03"],
+["Sahr Online","Pine Grove","Lawn · Lawn Suits",70,1,2366,7885,"cdn.shopify.com/s/files/1/0704/5916/2937/files/ABSY6398.jpg?v=1769684178","saharonline.pk/products/pine-grove"],
+["Sahr Online","Premium Jacquard 3 Piece","Lawn · Lawn Suits",70,1,1433,4775,"cdn.shopify.com/s/files/1/0704/5916/2937/files/DSF7589_2136a9be-7bc7-42cf-871d-42483aa16d43.jpg?v=1752140802","saharonline.pk/products/sj-rj-06"],
+["Sahr Online","Premium Jacquard — Rose","Lawn · Lawn Suits",70,1,1433,4775,"cdn.shopify.com/s/files/1/0704/5916/2937/files/DSF7916_4699d601-a9ad-402a-a422-13348ed6cf7f.jpg?v=1752140803","saharonline.pk/products/sj-rj-05"],
+["Baroque","Straight Khaddar Pants 194","Khaddar · Bottoms",59,0,799,1950,"cdn.shopify.com/s/files/1/2277/5269/products/20_8.jpg?v=1633595323","www.baroque.pk/products/design194"],
+["Baroque","Straight Grip Pants 54","Lawn · Bottoms",59,0,999,2450,"cdn.shopify.com/s/files/1/2277/5269/products/930A2091.jpg?v=1580707818","www.baroque.pk/products/straight-grip-pants-54"],
+["Baroque","Straight Grip Pants 48","Lawn · Bottoms",59,0,999,2450,"cdn.shopify.com/s/files/1/2277/5269/products/930A2022.jpg?v=1570090943","www.baroque.pk/products/design48"],
+["Baroque","Straight Grip Pants 72","Lawn · Bottoms",59,0,999,2450,"cdn.shopify.com/s/files/1/2277/5269/products/930A2022_-_Skin.jpg?v=1570117940","www.baroque.pk/products/design72"],
+["Almirah","Teal Cambric 2Pc Stitched","Cambric · Lawn Suits",50,0,6225,12450,"cdn.shopify.com/s/files/1/0262/9058/5672/files/701_1.jpg?v=1757273332","almirah.com.pk/products/awp-2ps-lks-701-fb-701a"],
+["Almirah","Maroon Yarn Dyed Tunic","Lawn · Lawn Suits",50,0,3475,6950,"cdn.shopify.com/s/files/1/0262/9058/5672/files/LK-976_1.jpg?v=1757273363","almirah.com.pk/products/al-lk-976-fb-976a"],
+["Almirah","Black Yarn Dyed Tunic","Lawn · Lawn Suits",50,0,3475,6950,"cdn.shopify.com/s/files/1/0262/9058/5672/files/LK-977_1.jpg?v=1757273362","almirah.com.pk/products/al-lk-977-fb-977a"],
+["Almirah","Multicolor Maple Silk 3Pc","Silk · Lawn Suits",50,0,4975,9950,"cdn.shopify.com/s/files/1/0262/9058/5672/files/672_4_cb349ec6-e896-4a0e-a127-8f353566c752.jpg?v=1757273087","almirah.com.pk/products/awp-3ps-672-fb-672a"],
+["Khaadi","Mesuri Solid Sleeveless Kurta","Lawn · Kurtas",50,0,5550,11100,"uk.khaadi.com/dw/image/v2/BJTG_PRD/on/demandware.static/-/Sites-khaadi-master-catalog/default/dw316261f7/images/hi-res/8-26-206-a-b1_multi_1.jpg?sw=600&sh=900","uk.khaadi.com/solid-sleeveless-kurta/8-26-206-A-B1-VG_MULTI.html"],
+["Khaadi","Mesuri V-Neck Mint Kurta","Lawn · Kurtas",50,0,5550,11100,"uk.khaadi.com/dw/image/v2/BJTG_PRD/on/demandware.static/-/Sites-khaadi-master-catalog/default/dw43b89f38/images/hi-res/8-26-206-a-a1_multi_1.jpg?sw=600&sh=900","uk.khaadi.com/v-neck-mint-kurta/8-26-206-A-A1-VG_MULTI.html"],
+["Khaadi","Black Cambric Printed Kurta","Cambric · Kurtas",50,0,5550,11100,"uk.khaadi.com/dw/image/v2/BJTG_PRD/on/demandware.static/-/Sites-khaadi-master-catalog/default/dwde80c223/images/hi-res/1-26-221-a-f1_multi_1.jpg?sw=600&sh=900","uk.khaadi.com/black-cambric-kurta/1-26-221-A-F1-VG_MULTI.html"],
+["Khaadi","Floral Sleeveless Kurta","Cotton · Kurtas",50,0,7400,14800,"uk.khaadi.com/dw/image/v2/BJTG_PRD/on/demandware.static/-/Sites-khaadi-master-catalog/default/dwe76a667c/images/hi-res/1-26-234-a-f2_multi_1.jpg?sw=600&sh=900","uk.khaadi.com/floral-sleeveless-kurta/1-26-234-A-F2-VG_MULTI.html"],
+["Alkaram","RTW Cambric Trouser","Cambric · Bottoms",50,1,845,1690,"cdn.shopify.com/s/files/1/0623/6481/1444/files/CAP-10-1016_A_d5de96bc-660b-417f-b6a0-3ac88086a2a9.jpg?v=1732179182","www.alkaramstudio.com/products/stitched-cambric-trouser-gftr944-mustard"],
+["Alkaram","RTW Shirt & Trouser","Khaddar · Bottoms",50,0,2995,5990,"cdn.shopify.com/s/files/1/0623/6481/1444/files/WSP2P-12-1090_1_eb6006cb-b5ef-4683-9ba0-4a7b1d706220.jpg?v=1735557900","www.alkaramstudio.com/products/stitched-2-pc-printed-khaddar-outfit-gfsu5779-pink"],
+["Alkaram","Printed Cotton Bedsheet Set","Cotton · Home",50,1,3305,6610,"cdn.shopify.com/s/files/1/0623/6481/1444/files/BS-18-T-200_1_ec52f7b4-b3a4-4673-93f7-202320ddfa7e.jpg?v=1723745018","www.alkaramstudio.com/products/printed-cotton-bedsheet-bs-18-t-200-multi"],
+["Alkaram","Slim Fit Embroidered Kurta","Lawn · Kurtas",50,1,1845,3690,"cdn.shopify.com/s/files/1/0623/6481/1444/files/R-SP-602_S_1_7d995097-f90c-4002-9d0b-22ea59053080.jpg?v=1758884539","www.alkaramstudio.com/products/slim-fit-embroidered-kurta-gmku1083-orange"],
+["Elan","Celestial Petals","Lawn · Lawn Suits",50,1,16225,32450,"cdn.shopify.com/s/files/1/1678/4755/files/Untitled-2_0008_2C5A9630.jpg?v=1730370671","elan.pk/products/celestial-petals-ec24-07"],
+["Elan","Zeina","Lawn · Lawn Suits",50,1,7995,15990,"cdn.shopify.com/s/files/1/1678/4755/files/Untitled-1_0018_047A5456.jpg?v=1711441065","elan.pk/products/zeina-el-24-12-b"],
+["Elan","Zaire","Silk · Pret Dresses",50,0,22475,44950,"cdn.shopify.com/s/files/1/1678/4755/files/Untitled-1_0004_1O9A9583.jpg?v=1694082072","elan.pk/products/zaire-ev-21125"],
+["Elan","Étoile Rose","Lawn · Pret Dresses",50,1,7475,14950,"cdn.shopify.com/s/files/1/1678/4755/files/Untitled-1_0017_1O9A1090.jpg?v=1689255042","elan.pk/products/etoile-rose-elf-21026"],
+["Zara Shahjahan","ZC-2072","Lawn · Lawn Suits",50,1,21830,43660,"cdn.shopify.com/s/files/1/0775/5556/4785/files/ZC-2072b.jpg?v=1765802548","uk.zarashahjahan.com/products/zc-2072"],
+["Zara Shahjahan","ZC-2044","Lawn · Lawn Suits",50,1,21460,42550,"cdn.shopify.com/s/files/1/0775/5556/4785/files/products_ZC-2044_146a2beb-713e-4e25-9913-cb33af4e776c.jpg?v=1765802496","uk.zarashahjahan.com/products/zc-2044"],
+["Zara Shahjahan","ZC-2043","Lawn · Lawn Suits",50,1,21460,42550,"cdn.shopify.com/s/files/1/0775/5556/4785/files/products_ZC-2043_35d11c74-09c8-4a4f-87c9-2c880a6edff9.jpg?v=1765802496","uk.zarashahjahan.com/products/zc-2043"],
+["Asim Jofa","AJWE-01 Embroidered Cambric 3Pc","Cambric · Lawn Suits",40,1,2970,4950,"cdn.shopify.com/s/files/1/0690/7320/7593/products/AJWE-01-1.jpg?v=1735221490","www.asimjofa.com/products/ajwe-01-embroidered-cambric-unstitched-3-pcs"],
+["Asim Jofa","AJFC-30 Woven Cotton Jacquard","Cotton · Lawn Suits",40,1,3942,6570,"cdn.shopify.com/s/files/1/0690/7320/7593/products/0002409_ajfc-30.jpg?v=1735222259","www.asimjofa.com/products/ajfc-30"],
+["Asim Jofa","AJZ-02 Embroidered","Lawn · Lawn Suits",40,0,10770,17950,"cdn.shopify.com/s/files/1/0690/7320/7593/products/AJZ-02-1.jpg?v=1735222435","www.asimjofa.com/products/ajz-02"],
+["Asim Jofa","AJVL-09 Printed","Lawn · Lawn Suits",40,1,7194,11990,"cdn.shopify.com/s/files/1/0690/7320/7593/products/AJVL-09-1.jpg?v=1735222463","www.asimjofa.com/products/ajvl-09"],
+["Nishat Linen","3 Piece Printed — 42602645","Lawn · Lawn Suits",18,0,2720,3317,"cdn.shopify.com/s/files/1/0534/2065/4791/files/42602645-_3.jpg?v=1782882398","nishatlinen.com/products/42602645"],
+["Nishat Linen","3 Piece Printed — 42602644","Lawn · Lawn Suits",18,0,2720,3317,"cdn.shopify.com/s/files/1/0534/2065/4791/files/42602644-_3.jpg?v=1782882432","nishatlinen.com/products/42602644"],
+["Nishat Linen","3 Piece Printed — 42602628","Lawn · Lawn Suits",18,0,2720,3317,"cdn.shopify.com/s/files/1/0534/2065/4791/files/42602628-_3.jpg?v=1782821314","nishatlinen.com/products/42602628"],
+["Nishat Linen","3 Piece Printed — 42602618","Lawn · Lawn Suits",18,0,2760,3366,"cdn.shopify.com/s/files/1/0534/2065/4791/files/42602618-_3.jpg?v=1782817572","nishatlinen.com/products/42602618"]
+  ];
+
+  const items = RAW.map(([brand,name,meta,off,oos,now,was,img,href]) => ({
+    brand,name,meta,off,oos:!!oos,now,was,
+    img:"https://"+img, href:"https://"+href, save:was-now
+  }));
+
+  const DORMANT = ["Kayseria","Malook","Sania Maskatiya","Sapphire"];
+  const SPEC = {
+    "Alkaram":"Cambric · Khaddar","Almirah":"Cambric · Yarn Dyed","Asim Jofa":"Embroidered · Jacquard",
+    "Baroque":"Chiffon · Khaddar","Ego":"Contemporary Pret","Elan":"Luxury Lawn · Silk",
+    "Generation":"Printed Pret","Junaid Jamshed":"Lawn · Jacquard","Kayseria":"Printed Lawn",
+    "Khaadi":"Lawn · Cambric","Limelight":"High Street","Malook":"Formal Pret",
+    "Maria B":"Lawn · Dupattas","Nishat Linen":"Printed Lawn","Sahr Online":"Jacquard · Suits",
+    "Sana Safinaz":"Luxury Lawn","Sania Maskatiya":"Couture Pret","Sapphire":"Everyday Lawn",
+    "Zara Shahjahan":"Heritage Lawn"
+  };
+
+  const fmt = n => n.toLocaleString("en-PK");
+
+  // Shopify serves the original (often 1600x2400). Ask the CDN to resize instead of
+  // shipping full-resolution photography down a phone connection. Khaadi's URLs
+  // already carry their own sw/sh sizing params, so leave those alone.
+  const sized = (url, w) => url.includes("cdn.shopify.com")
+    ? url + (url.includes("?") ? "&" : "?") + "width=" + w
+    : url;
+
+  const byBrand = {};
+  items.forEach(p => { (byBrand[p.brand] ||= []).push(p); });
+  const houses = [
+    ...Object.entries(byBrand).map(([name,l]) => ({
+      name, active:true, count:l.length,
+      topOff:Math.max(...l.map(p=>p.off)), img:l[0].img })),
+    ...DORMANT.map(name => ({ name, active:false, count:0, topOff:0, img:"" }))
+  ].sort((a,b) => a.name.localeCompare(b.name));
+  const allNames = houses.map(h => h.name);
+
+  /* ================= PRELOADER ================= */
+  const preName = $("#preName"), preBar = $("#preBar"), prePct = $("#prePct");
+  allNames.forEach((n,i) => {
+    const s = document.createElement("span");
+    s.textContent = n;
+    if (i === 0) s.classList.add("on");
+    preName.appendChild(s);
+  });
+  let done = false;
+  function start() {
+    if (done) return; done = true;
+    $("#pre").classList.add("done");
+    document.body.classList.add("go");
+    heroLoop();
+  }
+  if (reduced) {
+    prePct.textContent = "100";
+    setTimeout(start, 60);
+  } else {
+    let pct = 0, idx = 0;
+    const spans = preName.children;
+    const timer = setInterval(() => {
+      pct = Math.min(pct + Math.random() * 11 + 5, 100);
+      prePct.textContent = Math.round(pct);
+      preBar.style.transform = `scaleX(${pct / 100})`;
+      const want = Math.min(Math.floor(pct / 100 * spans.length), spans.length - 1);
+      if (want !== idx) { spans[idx].classList.remove("on"); spans[want].classList.add("on"); idx = want; }
+      if (pct >= 100) { clearInterval(timer); setTimeout(start, 420); }
+    }, 95);
+    setTimeout(() => { clearInterval(timer); start(); }, 4200); // safety net
+  }
+
+  /* ================= HERO ================= */
+  // headline: two lines, word-by-word rise; second line italic gradient
+  const H1 = $("#heroH1");
+  [["Every", "Designer", "Sale,"], ["<em>in one place</em>"]].forEach((words, li) => {
+    const line = document.createElement("span");
+    line.className = "line";
+    words.forEach((w, wi) => {
+      const el = document.createElement("span");
+      el.className = "word";
+      el.innerHTML = w + (wi < words.length - 1 ? "&nbsp;" : "");
+      el.setAttribute("aria-hidden", "true");
+      el.style.animationDelay = (240 + (li * 3 + wi) * 105) + "ms";
+      line.appendChild(el);
+    });
+    H1.appendChild(line);
+  });
+
+  // full-bleed crossfading backdrop, drawn from the deepest markdowns
+  const heroBg = $("#heroBg");
+  // Curated by eye, not by discount: the deepest markdowns happen to be flat-lay and
+  // dark-on-dark shots that read as a black rectangle when blown up full-bleed.
+  const HERO_PICKS = [
+    ["Elan","Celestial Petals"], ["Zara Shahjahan","ZC-2072"],
+    ["Sana Safinaz","HM-TWTS-SB24-01-2"], ["Elan","Zaire"],
+    ["Maria B","Suit White and Blue DW-SS20-23"]
+  ];
+  const shots = HERO_PICKS
+    .map(([b,n]) => items.find(p => p.brand === b && p.name === n))
+    .filter(Boolean);
+  // fall back to one shot per brand if the curated names ever drift out of the dataset
+  if (shots.length < 3) {
+    shots.push(...[...items].sort((a,b) => b.off - a.off)
+      .filter((p,i,arr) => arr.findIndex(x => x.brand === p.brand) === i)
+      .slice(0, 5 - shots.length));
+  }
+  shots.forEach((p, i) => {
+    const f = document.createElement("figure");
+    if (i === 0) f.className = "on";
+    f.innerHTML = `<img src="${sized(p.img,1400)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">`;
+    heroBg.appendChild(f);
+  });
+  $("#bandImg").src = sized(shots[1] ? shots[1].img : shots[0].img, 1200);
+
+  function heroLoop() {
+    if (reduced || shots.length < 2) return;
+    let i = 0;
+    const figs = heroBg.children;
+    setInterval(() => {
+      figs[i].classList.remove("on");
+      i = (i + 1) % figs.length;
+      // restart the Ken Burns drift on the incoming frame
+      const img = figs[i].querySelector("img");
+      img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";
+      figs[i].classList.add("on");
+    }, 5200);
+  }
+
+  // bottom strip — duplicated once so the loop is seamless at translateX(-50%)
+  const strip = $("#strip");
+  for (let r = 0; r < 2; r++) allNames.forEach(n => {
+    const s = document.createElement("span"); s.textContent = n; strip.appendChild(s);
+  });
+
+  /* ================= NAV ================= */
+  const burger = $("#burger"), sheet = $("#sheet"), hdr = $("#hdr");
+  let open = false;
+  function setSheet(v) {
+    open = v;
+    burger.setAttribute("aria-expanded", String(v));
+    burger.setAttribute("aria-label", v ? "Close menu" : "Open menu");
+    document.body.classList.toggle("locked", v);
+    if (v) {
+      sheet.hidden = false;
+      requestAnimationFrame(() => sheet.classList.add("open"));
+      sheet.querySelector("a")?.focus();
+    } else {
+      sheet.classList.remove("open");
+      const h = () => { if (!open) sheet.hidden = true; };
+      reduced ? h() : setTimeout(h, 340);
+      burger.focus();
+    }
+  }
+  burger.addEventListener("click", () => setSheet(!open));
+  sheet.addEventListener("click", e => { if (e.target.closest("a")) setSheet(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && open) setSheet(false); });
+  // MediaQueryList.addEventListener is Safari 14+. On older iOS calling it throws,
+  // which would abort this IIFE and leave the filters and product grid unwired.
+  const wide = matchMedia("(min-width: 961px)");
+  const onWide = e => { if (e.matches && open) setSheet(false); };
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+  else if (wide.addListener) wide.addListener(onWide);
+
+  /* ================= REVEAL + COUNTERS ================= */
+  const io = new IntersectionObserver((es, ob) => es.forEach(e => {
+    if (!e.isIntersecting) return; e.target.classList.add("in"); ob.unobserve(e.target);
+  }), { rootMargin: "0px 0px -8% 0px", threshold: .08 });
+  const watch = el => io.observe(el);
+  document.querySelectorAll(".rv, .step").forEach(watch);
+
+  const cIO = new IntersectionObserver((es, ob) => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target.querySelector("[data-count]") || e.target;
+    if (!el.dataset.count || el.dataset.ran) return;
+    el.dataset.ran = "1"; ob.unobserve(e.target);
+    const target = +el.dataset.count, sfx = el.dataset.suffix || "", plus = el.dataset.plus ? "+" : "";
+    if (reduced) { el.textContent = fmt(target) + sfx + plus; return; }
+    const t0 = performance.now(), dur = 1500;
+    const tick = now => {
+      const p = Math.min((now - t0) / dur, 1);
+      el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3)))) + sfx + plus;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), { threshold: .35 });
+  document.querySelectorAll(".stat").forEach(el => cIO.observe(el));
+
+  /* ================= HOUSES ================= */
+  const hGrid = $("#houseGrid");
+  houses.forEach(h => {
+    const el = document.createElement(h.active ? "button" : "div");
+    if (h.active) el.type = "button";
+    el.className = "house" + (h.active ? "" : " dormant");
+    el.innerHTML = h.active
+      ? `<img src="${sized(h.img,600)}" alt="" loading="lazy" decoding="async">
+         <span class="veil"></span>
+         <span class="off nums">−${h.topOff}%</span>
+         <span class="body"><span class="nm">${h.name}</span><span class="sp">${SPEC[h.name]||""}</span></span>`
+      : `<span class="veil"></span><span class="dormant-mark" aria-hidden="true">${h.name.charAt(0)}</span>
+         <span class="none">No active sale</span>
+         <span class="body"><span class="nm">${h.name}</span><span class="sp">${SPEC[h.name]||""}</span></span>`;
+    if (h.active) {
+      el.setAttribute("aria-label", `Filter the edit to ${h.name}, up to ${h.topOff}% off`);
+      el.addEventListener("click", () => {
+        brand = h.name; syncChips(); render();
+        $("#edit").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+      });
+    }
+    hGrid.appendChild(el);
+    watch(el);
+  });
+
+  /* ================= FILTERS + GRID ================= */
+  const grid = $("#grid"), chipsEl = $("#chips");
+  let brand = "All", stockOnly = false, sortMode = "off";
+
+  ["All", ...houses.filter(h => h.active).map(h => h.name)].forEach(name => {
+    const n = name === "All" ? items.length : byBrand[name].length;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.brand = name;
+    b.setAttribute("aria-pressed", String(name === "All"));
+    b.innerHTML = `${name}<span class="n">${n}</span>`;
+    b.addEventListener("click", () => { brand = name; syncChips(); render(); });
+    chipsEl.appendChild(b);
+  });
+  function syncChips() {
+    chipsEl.querySelectorAll(".chip").forEach(c =>
+      c.setAttribute("aria-pressed", String(c.dataset.brand === brand)));
+    chipsEl.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ block:"nearest", inline:"center", behavior: reduced ? "auto" : "smooth" });
+    $("#editTitle").innerHTML = brand === "All" ? 'Currently <em>reduced</em>' : brand;
+  }
+  $("#stockOnly").addEventListener("change", e => { stockOnly = e.target.checked; render(); });
+  $("#sortBy").addEventListener("change", e => { sortMode = e.target.value; render(); });
+  $("#total").textContent = items.length;
+
+  const S = { off:(a,b)=>b.off-a.off, save:(a,b)=>b.save-a.save,
+              low:(a,b)=>a.now-b.now, high:(a,b)=>b.now-a.now };
+
+  function render() {
+    const list = items
+      .filter(p => brand === "All" || p.brand === brand)
+      .filter(p => !stockOnly || !p.oos)
+      .sort(S[sortMode]);
+    grid.innerHTML = "";
+    $("#shown").textContent = list.length;
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty"><h3>Nothing matches yet</h3>
+        <p>Much of this edit has already sold through. Try turning off “in stock”, or pick another house.</p>
+        <button class="btn btn-glass" type="button" id="reset">Reset filters</button></div>`;
+      $("#reset").addEventListener("click", () => {
+        brand = "All"; stockOnly = false; $("#stockOnly").checked = false; syncChips(); render();
+      });
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    list.forEach((p, i) => {
+      const el = document.createElement("article");
+      el.className = "card" + (p.oos ? " oos" : "");
+      el.style.transitionDelay = (Math.min(i, 7) * 45) + "ms";  // cap the stagger
+      el.innerHTML = `
+        <div class="card-media">
+          <span class="badge nums">−${p.off}%</span>
+          ${p.oos ? '<span class="oos-tag">Sold out</span>' : ""}
+          <img src="${sized(p.img,600)}" alt="${p.brand} ${p.name} — ${p.meta.toLowerCase()}"
+               loading="lazy" decoding="async" width="500" height="667">
+          <div class="card-ov">
+            <a class="shop" href="${p.href}" target="_blank" rel="noopener">
+              Shop at ${p.brand}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="c-brand">${p.brand}</p>
+          <h3 class="c-name">${p.name}</h3>
+          <p class="c-meta">${p.meta}</p>
+          <div class="p-row"><span class="p-now nums">PKR ${fmt(p.now)}</span>
+            <s class="p-was nums">PKR ${fmt(p.was)}</s></div>
+          <p class="p-save nums">Saves PKR ${fmt(p.save)}</p>
+        </div>`;
+      frag.appendChild(el);
+    });
+    grid.appendChild(frag);
+    grid.querySelectorAll(".card").forEach(watch);
+  }
+  render();
+
+  /* ================= SCROLL CHROME ================= */
+  const bar = $("#progress");
+  const sections = [...document.querySelectorAll("section[id]")];
+  const navA = [...document.querySelectorAll(".navlinks a")];
+  let lastY = 0, ticking = false;
+  function onScroll() {
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    hdr.classList.toggle("hidden", !open && y > lastY && y > 520);
+    lastY = y;
+    // highlight the section currently under the nav
+    let cur = "";
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top <= 140) cur = s.id;
+    }
+    navA.forEach(a => a.setAttribute("aria-current",
+      String(a.getAttribute("href") === "#" + cur)));
+    ticking = false;
+  }
+  addEventListener("scroll", () => { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } },
+    { passive: true });
+  onScroll();
+
+  /* ================= MAGNETIC CTA (one focal element only) ================= */
+  const mag = $("#magnet");
+  if (mag && !reduced && matchMedia("(pointer: fine)").matches) {
+    const strength = .28, cap = 14;
+    mag.addEventListener("pointermove", e => {
+      const r = mag.getBoundingClientRect();
+      const dx = Math.max(-cap, Math.min(cap, (e.clientX - (r.left + r.width / 2)) * strength));
+      const dy = Math.max(-cap, Math.min(cap, (e.clientY - (r.top + r.height / 2)) * strength));
+      mag.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    mag.addEventListener("pointerleave", () => { mag.style.transform = ""; });
+  }
+})();
+</script>
+</body>
+</html>
